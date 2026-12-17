@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Os Guardiões dos Mundos</title>
+  <link rel="stylesheet" href="controles.css">
+  <link rel="stylesheet" href="clima.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1020; overflow: hidden; }
+    #stage { position: fixed; inset: 0; }
+    #view3d, #game { position: absolute; inset: 0; }
+    #view3d { pointer-events: none; opacity: 0; }
+    #game canvas { image-rendering: pixelated; touch-action: none; }
+    body { font: 16px 'Trebuchet MS',sans-serif; color: #fff6dc; }
+    dialog { color: inherit; background: #141a2e; box-sizing: border-box; width: min(446px, 94vw); max-height: 82dvh; padding: 20px; border: 3px solid #f4d06f; box-shadow: 0 0 0 5px #0b1020,0 16px 60px #0009; }
+    dialog::backdrop { background: #060b1ac9; }
+    h1 { font-size: 25px; color: #f4d06f; margin: 0 0 16px; }
+    fieldset { margin: 0; padding: 0; border: none; }
+    legend { color: #bbc5ec; font-weight: bold; margin-bottom: 8px; }
+    label { cursor: pointer; display: grid; gap: 3px 10px; grid-template-columns: 20px auto; padding: 10px; align-items: center; border: 1px solid #454c67; margin-bottom: 6px; }
+    label:has(input:checked) { border-color: #f4d06f; background:#2d2d40; }
+    small { color:#cfd6ff; grid-column: 2; font-size: 14px; }
+    input { accent-color: #f4d06f; width: 17px; height:17px; margin:0; }
+    label:has(:focus-visible),button:focus-visible { outline: 2px solid #8edfff; }
+    button { width:100%; background:#f4d06f; color:#141a2e; font:inherit; font-weight:bold; padding:11px; border:0; cursor:pointer; }
+    #metrics,#notice { pointer-events:none; position:fixed; left:50%; transform:translateX(-50%); background:#11162bef; border:1px solid #efd177; color:#fff6dc; text-align:center; padding:5px 8px; font: bold clamp(10px,1.4vw,14px) monospace; width:max-content; max-width:90%; }
+    #metrics { top:10%; } #notice { bottom:12%; }
+    #saves { margin: 12px 0; border: 1px solid #454c67; padding: 12px; }
+    #saves summary { cursor: pointer; color: #f4d06f; font-weight: bold; }
+    #saves button { margin-top: 8px; background: #313e64; color: inherit; }
+    #saves output { display: block; margin-top: 8px; font-size: 14px; }
+    #saves #restore { background: #f4d06f; color: #141a2e; }
+    #view3d canvas { position: absolute; display: block; }
+    .aviso { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; color: #fff6dc; font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; background: #0b1020; }
+    .aviso[hidden] { display: none; }
+    .aviso strong { font-size: 28px; color: #f4d06f; }
+    .aviso p { margin: 0; max-width: 520px; line-height: 1.5; }
+    .aviso .dica { font-size: 14px; color: #aab3d6; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="view3d"></div>
+    <div id="game"></div>
+    <div id="clima" hidden aria-hidden="true"></div>
+  </div>
+  <div id="aviso" class="aviso">
+    <strong>Os Guardiões dos Mundos</strong>
+    <p id="aviso-texto">Carregando o jogo…</p>
+    <p class="dica">Se o jogo não abrir, verifique se o JavaScript está habilitado.</p>
+  </div>
+  <noscript>Este jogo precisa de JavaScript.</noscript>
+  <section id="pad" aria-label="Controles de jogo" hidden>
+    <div class="directions">
+      <button data-key="left" aria-label="Esquerda">◀</button>
+      <button data-key="right" aria-label="Direita">▶</button>
+      <button data-key="down" aria-label="Baixo">▼</button>
+    </div>
+    <div class="actions">
+      <button data-key="skill" aria-label="Poder do guardião">V</button>
+      <button data-key="item" aria-label="Usar item equipado">B</button>
+      <button data-key="attack" aria-label="Atacar">X</button>
+      <button data-key="jump" aria-label="Pular">▲</button>
+    </div>
+    <button data-key="pause" aria-label="Pausar">Ⅱ</button>
+  </section>
+  <div id="metrics" hidden></div><div id="notice" role="status" hidden></div>
+  <dialog aria-labelledby="video-title">
+    <form method="dialog">
+      <h1 id="video-title">Vídeo e desempenho</h1>
+      <fieldset>
+        <legend>Qualidade gráfica</legend>
+        <label><input type="radio" name="quality" value="auto">Automático<small>Ajusta a resolução 2,5D conforme o desempenho. Sem WebGL, usa 2D.</small></label>
+        <label><input type="radio" name="quality" value="canvas">Clássico · 2D<small>Pixel art original, sem exigir WebGL.</small></label>
+        <label><input type="radio" name="quality" value="eco">Econômico · 2,5D<small>Cenário com profundidade em 800 × 600.</small></label>
+        <label><input type="radio" name="quality" value="high">Alta · 2,5D<small>Cenário em 1600 × 1200. Exige mais da GPU.</small></label>
+      </fieldset>
+      <label><input type="checkbox" name="stats">Mostrar desempenho · F3<small>Quadros por segundo e chamadas de desenho 3D.</small></label>
+      <label><input type="checkbox" name="lite">Reduzir efeitos<small>Desativa clima, auras e animações decorativas adicionais. Recomendado para aparelhos mais lentos.</small></label>
+      <label><input type="checkbox" name="touch">Controles na tela<small>Segure ▼ e toque ▲ para descer de uma plataforma ou X no ar para mergulhar.</small></label>
+      <details id="saves">
+        <summary>Transferir progresso</summary>
+        <button type="button" id="export">Baixar progresso (.json)</button>
+        <button type="button" id="import">Escolher arquivo</button>
+        <input type="file" id="save-file" accept=".json,application/json" hidden>
+        <output id="save-status" role="status"></output>
+        <button type="button" id="restore" hidden>Substituir progresso e reiniciar</button>
+      </details>
+      <button type="submit">Aplicar e voltar</button>
+    </form>
+  </dialog>
+  <script src="./suporte.js"></script>
+  <script src="./video.js"></script>
+  <script src="./aventura.js"></script>
+  <script src="./evolucao.js"></script>
+  <script src="./jornada.js"></script>
+  <script src="./piloto.js"></script>
+</body>
+</html>

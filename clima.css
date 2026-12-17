@@ -1,0 +1,41 @@
+#clima {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100vw, 133.333333vh);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  pointer-events: none;
+  --luz: #ffdc8250;
+  --origem: 25% 0%;
+}
+#clima[data-periodo="tarde"] { --luz: #ff9c6359; --origem: 86% 20%; }
+#clima[data-periodo="noite"] { --luz: #8fc7ff54; --origem: 62% 0%; }
+#clima[data-periodo="aurora"] { --luz: #77ffd446; --origem: 12% 6%; }
+#clima::before, #clima::after { content: ''; position: absolute; inset: 0; }
+#clima::before {
+  background: radial-gradient(ellipse 62% 74% at var(--origem), var(--luz), transparent);
+  animation: iluminar 7s ease-in-out infinite alternate;
+}
+#clima[data-mundo="vulcao"] { --luz: #ff713558; --origem: 50% 112%; }
+#clima[data-mundo="caverna"], #clima[data-mundo="neon"] { --luz: #c489ff4a; }
+#clima:is([data-mundo="gelo"],[data-mundo="cerejeira"],[data-mundo="vulcao"])::after {
+  background: radial-gradient(circle at 16% 31%, var(--particula, #ffffffe0) 1px, transparent 2px),
+              radial-gradient(circle at 73% 65%, var(--particula, #ffffffe0) 1.5px, transparent 2.5px);
+  background-size: 140px 130px;
+  animation: flocos 6s linear infinite;
+}
+#clima[data-mundo="cerejeira"] { --particula: #ffacc9; }
+#clima[data-mundo="vulcao"] { --particula: #ffac4a; }
+#clima[data-mundo="vulcao"]::after { animation-direction: reverse; }
+#clima:is([data-mundo="pirata"],[data-mundo="pantano"],[data-mundo="selva"])::after {
+  background: linear-gradient(104deg, transparent 49%, #bcddff42 50%, transparent 52%) 0 0 / 74px 22px;
+  animation: chuva .6s linear infinite;
+}
+#clima[data-pausa]::before, #clima[data-pausa]::after { animation-play-state: paused; }
+@keyframes iluminar { from {opacity:.32} to {opacity:.86} }
+@keyframes flocos { to {background-position: 140px 130px} }
+@keyframes chuva { to {background-position: 0 110px} }
+@media (prefers-reduced-motion: reduce) {
+  #clima::before, #clima::after { display: none; }
+}
